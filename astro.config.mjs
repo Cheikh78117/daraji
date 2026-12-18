@@ -1,10 +1,9 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 
-// Adresse de publication sur GitHub Pages : https://cheikh78117.github.io/daraji/
-// Si vous utilisez un nom de domaine (ex. sall-educa.sn), mettez site: 'https://sall-educa.sn' et supprimez base.
+// Le site est publié sur le domaine personnalisé https://sall-educa.sn
+// (configuré dans Settings → Pages → Custom domain sur GitHub).
 export default defineConfig({
-  site: 'https://cheikh78117.github.io',
-  base: '/daraji',
+  site: 'https://sall-educa.sn',
   trailingSlash: 'ignore',
 });
