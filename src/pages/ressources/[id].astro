@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { TYPE_INFO, dateFr, embedUrl, url } from '../../lib';
+
+export async function getStaticPaths() {
+  const ressources = await getCollection('ressources');
+  return ressources.map((r) => ({ params: { id: r.id }, props: { r } }));
+}
+
+const { r } = Astro.props;
+const d = r.data;
+const { Content } = await render(r);
+const info = TYPE_INFO[d.type];
+const fichier = d.fichier ? url(`fichiers/${d.fichier}`) : null;
+const ext = d.fichier?.split('.').pop()?.toLowerCase() ?? '';
+const integration = d.video ? embedUrl(d.video) : null;
+const aDuTexte = (r.body ?? '').trim().length > 0;
+---
+<Base title={d.titre} description={d.description}>
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href={url('')}>Accueil</a> / <a href={url('ressources/')}>Ressources</a> / {d.titre}
+    </nav>
+    <header class="res-head">
+      <span class="chip chip-type">{info.icone} {info.label}</span>
+      <h1>{d.titre}</h1>
+      <p class="lead">{d.description}</p>
+    </header>
+
+    <div class="res-layout">
+      <div>
+        {d.type === 'document' && fichier && ext === 'pdf' && (
+          <>
+            <div class="viewer"><iframe class="pdf" src={fichier} title={d.titre}></iframe></div>
+            <p class="result-count" style="margin-top:.6rem">Le document ne s'affiche pas ? <a href={fichier} target="_blank" rel="noopener">Ouvrez-le dans un nouvel onglet</a>.</p>
+          </>
+        )}
+        {d.type === 'document' && fichier && ext !== 'pdf' && (
+          <div class="viewer text-card"><p>Ce document est au format <strong>.{ext}</strong>. Utilisez le bouton « Télécharger » pour l'ouvrir.</p></div>
+        )}
+        {d.type === 'image' && fichier && (
+          <div class="viewer"><a href={fichier}><img src={fichier} alt={d.titre} /></a></div>
+        )}
+        {d.type === 'video' && integration && (
+          <div class="viewer">
+            <iframe class="video" src={integration} title={d.titre} loading="lazy"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>
+          </div>
+        )}
+        {d.type === 'video' && !integration && fichier && (
+          <div class="viewer"><video class="video" src={fichier} controls preload="metadata"></video></div>
+        )}
+        {aDuTexte && (
+          <article class:list={['prose', { 'viewer text-card': d.type === 'texte' }]} style={d.type !== 'texte' ? 'margin-top:1.5rem' : undefined}>
+            <Content />
+          </article>
+        )}
+      </div>
+
+      <aside class="aside">
+        <dl>
+          <dt>Matière</dt><dd>{d.matiere}</dd>
+          <dt>Niveau</dt><dd>{d.niveau}</dd>
+          <dt>Ajouté le</dt><dd>{dateFr(d.date)}</dd>
+          {d.auteur && <><dt>Auteur</dt><dd>{d.auteur}</dd></>}
+        </dl>
+        {d.tags.length > 0 && <div class="meta">{d.tags.map((t) => <span class="chip">#{t}</span>)}</div>}
+        {fichier && <a class="btn btn-primary" href={fichier} download>Télécharger</a>}
+        {d.video && <a class="btn btn-ghost" href={d.video} target="_blank" rel="noopener">Ouvrir la vidéo ↗</a>}
+        <a class="btn btn-ghost" href={url('ressources/')}>← Toutes les ressources</a>
+      </aside>
+    </div>
+  </div>
+</Base>

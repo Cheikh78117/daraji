@@ -1,0 +1,54 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ResourceCard from '../components/ResourceCard.astro';
+import { TYPE_INFO, url } from '../lib';
+import { TYPES } from '../content.config';
+
+const toutes = (await getCollection('ressources')).sort((a, b) => +b.data.date - +a.data.date);
+const recentes = toutes.slice(0, 6);
+const compte = (t: string) => toutes.filter((r) => r.data.type === t).length;
+---
+<Base>
+  <section class="hero">
+    <div class="container">
+      <h1>Des ressources pour <em>apprendre</em> et <em>réviser</em>, librement.</h1>
+      <p>Cours, fiches, images, vidéos et textes, classés par matière et par niveau. Tout est gratuit et accessible en un clic.</p>
+      <form class="hero-search" action={url('ressources/')} method="get" role="search">
+        <label class="visually-hidden" for="q">Rechercher une ressource</label>
+        <input id="q" name="q" type="search" placeholder="Rechercher : fractions, Pythagore, cycle de l'eau…" />
+        <button class="btn btn-primary" type="submit">Rechercher</button>
+      </form>
+      <div class="hero-actions">
+        <a class="btn btn-ghost" href={url('ressources/')}>Voir toutes les ressources ({toutes.length})</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>Parcourir par type</h2></div>
+      <div class="type-grid">
+        {TYPES.map((t) => (
+          <a class="type-card" href={url(`ressources/?type=${t}`)}>
+            <span class="ico">{TYPE_INFO[t].icone}</span>
+            <strong>{TYPE_INFO[t].label}s</strong>
+            <small>{compte(t)} ressource{compte(t) > 1 ? 's' : ''}</small>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head">
+        <h2>Ajouts récents</h2>
+        <a href={url('ressources/')}>Tout voir →</a>
+      </div>
+      <div class="grid">
+        {recentes.map((r) => <ResourceCard r={r} />)}
+      </div>
+    </div>
+  </section>
+</Base>

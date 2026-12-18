@@ -1,0 +1,32 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { TYPE_INFO, url } from '../lib';
+
+interface Props { r: CollectionEntry<'ressources'> }
+const { r } = Astro.props;
+const d = r.data;
+const info = TYPE_INFO[d.type];
+const recherche = [d.titre, d.description, d.matiere, d.niveau, info.label, ...d.tags].join(' ').toLowerCase();
+---
+<a
+  class="card"
+  href={url(`ressources/${r.id}/`)}
+  data-card
+  data-type={d.type}
+  data-matiere={d.matiere}
+  data-niveau={d.niveau}
+  data-recherche={recherche}
+>
+  <div class="card-thumb" aria-hidden="true">
+    {d.type === 'image' && d.fichier ? <img src={url(`fichiers/${d.fichier}`)} alt="" loading="lazy" /> : info.icone}
+  </div>
+  <div class="card-body">
+    <h3>{d.titre}</h3>
+    <p>{d.description}</p>
+    <div class="meta">
+      <span class="chip chip-type">{info.label}</span>
+      <span class="chip">{d.matiere}</span>
+      <span class="chip">{d.niveau}</span>
+    </div>
+  </div>
+</a>
