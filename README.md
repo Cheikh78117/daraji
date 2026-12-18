@@ -13,7 +13,7 @@ npm install
 npm run dev
 ```
 
-Ouvrez ensuite http://localhost:4321/daraji/
+Ouvrez ensuite http://localhost:4321/
 
 ## Ajouter une ressource
 
@@ -57,7 +57,7 @@ Un texte peut toujours être ajouté sous l'en-tête, quel que soit le type. Les
 À chaque modification de la branche `main`, GitHub publie le site automatiquement (`.github/workflows/deploy.yml`).
 Réglage à faire une seule fois : **Settings → Pages → Source : GitHub Actions**.
 
-Pour utiliser un nom de domaine comme `sall-educa.sn`, modifiez `site` et retirez `base` dans `astro.config.mjs`.
+Le site est publié sur **https://sall-educa.sn**. Le domaine est déclaré dans **Settings → Pages → Custom domain**, et ses enregistrements DNS pointent vers GitHub Pages.
 
 ## Organisation
 
