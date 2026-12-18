@@ -1,0 +1,11 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib';
+---
+<Base title="Page introuvable">
+  <section class="section"><div class="container empty">
+    <h1>Page introuvable</h1>
+    <p>Cette page n'existe pas ou a été déplacée.</p>
+    <a class="btn btn-primary" href={url('ressources/')}>Voir les ressources</a>
+  </div></section>
+</Base>

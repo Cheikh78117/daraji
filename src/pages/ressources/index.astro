@@ -1,0 +1,93 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import ResourceCard from '../../components/ResourceCard.astro';
+import { TYPE_INFO } from '../../lib';
+import { TYPES, NIVEAUX } from '../../content.config';
+
+const toutes = (await getCollection('ressources')).sort((a, b) => +b.data.date - +a.data.date);
+const matieres = [...new Set(toutes.map((r) => r.data.matiere))].sort((a, b) => a.localeCompare(b, 'fr'));
+const niveaux = NIVEAUX.filter((n) => toutes.some((r) => r.data.niveau === n));
+---
+<Base title="Ressources" description="Toutes les ressources éducatives, avec recherche et filtres par type, matière et niveau.">
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><h2>Toutes les ressources</h2></div>
+      <div class="filters" role="search">
+        <div class="search">
+          <label class="visually-hidden" for="f-q">Rechercher</label>
+          <input id="f-q" type="search" placeholder="Rechercher par titre, mot-clé…" />
+        </div>
+        <div>
+          <label class="visually-hidden" for="f-type">Type</label>
+          <select id="f-type">
+            <option value="">Tous les types</option>
+            {TYPES.map((t) => <option value={t}>{TYPE_INFO[t].label}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="visually-hidden" for="f-matiere">Matière</label>
+          <select id="f-matiere">
+            <option value="">Toutes les matières</option>
+            {matieres.map((m) => <option value={m}>{m}</option>)}
+          </select>
+        </div>
+        <div>
+          <label class="visually-hidden" for="f-niveau">Niveau</label>
+          <select id="f-niveau">
+            <option value="">Tous les niveaux</option>
+            {niveaux.map((n) => <option value={n}>{n}</option>)}
+          </select>
+        </div>
+      </div>
+      <p class="result-count" id="count" aria-live="polite">{toutes.length} ressource(s)</p>
+      <div class="grid" id="grid">
+        {toutes.map((r) => <ResourceCard r={r} />)}
+      </div>
+      <p class="empty" id="empty" hidden>Aucune ressource ne correspond à votre recherche.</p>
+    </div>
+  </section>
+
+  <script>
+    const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+    const q = $<HTMLInputElement>('f-q');
+    const type = $<HTMLSelectElement>('f-type');
+    const matiere = $<HTMLSelectElement>('f-matiere');
+    const niveau = $<HTMLSelectElement>('f-niveau');
+    const cartes = [...document.querySelectorAll<HTMLElement>('[data-card]')];
+    const normaliser = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+    // Pré-remplir depuis l'adresse (ex. ?type=video&q=fractions)
+    const params = new URLSearchParams(location.search);
+    q.value = params.get('q') ?? '';
+    type.value = params.get('type') ?? '';
+    matiere.value = params.get('matiere') ?? '';
+    niveau.value = params.get('niveau') ?? '';
+
+    function filtrer() {
+      const mots = normaliser(q.value).split(/\s+/).filter(Boolean);
+      let visibles = 0;
+      for (const c of cartes) {
+        const d = c.dataset;
+        const texte = normaliser(d.recherche ?? '');
+        const ok =
+          (!type.value || d.type === type.value) &&
+          (!matiere.value || d.matiere === matiere.value) &&
+          (!niveau.value || d.niveau === niveau.value) &&
+          mots.every((m) => texte.includes(m));
+        c.hidden = !ok;
+        if (ok) visibles++;
+      }
+      $('count').textContent = `${visibles} ressource${visibles > 1 ? 's' : ''}`;
+      $('empty').hidden = visibles > 0;
+      const p = new URLSearchParams();
+      if (q.value) p.set('q', q.value);
+      if (type.value) p.set('type', type.value);
+      if (matiere.value) p.set('matiere', matiere.value);
+      if (niveau.value) p.set('niveau', niveau.value);
+      history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+    }
+    [q, type, matiere, niveau].forEach((el) => el.addEventListener('input', filtrer));
+    filtrer();
+  </script>
+</Base>
